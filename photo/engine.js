@@ -43,10 +43,10 @@ function contours(bin,w,h){ // marching squares on binary grid -> chained polyli
   if(line.length>4)out.push(line)}
  return out}
 export async function run(url,P=PRESETS.balanced,opt={}){
- const T0=performance.now();const img=await loadImg(url);const Wc=(opt&&opt.workW)||720;
+ const T0=performance.now();const img=(typeof url==='string')?await loadImg(url):url;const Wc=(opt&&opt.workW)||720;
  // 1. orientation-aware decode via canvas, working copy
- let sc=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));let full=cv(Math.round(img.naturalWidth*sc),Math.round(img.naturalHeight*sc));full.getContext('2d').drawImage(img,0,0,full.width,full.height);
- const original=cv(img.naturalWidth,img.naturalHeight);original.getContext('2d').drawImage(img,0,0);let orientedOriginal=original;
+ let sc=Math.min(1,1800/Math.max((img.naturalWidth||img.width),(img.naturalHeight||img.height)));let full=cv(Math.round((img.naturalWidth||img.width)*sc),Math.round((img.naturalHeight||img.height)*sc));full.getContext('2d').drawImage(img,0,0,full.width,full.height);
+ const original=cv((img.naturalWidth||img.width),(img.naturalHeight||img.height));original.getContext('2d').drawImage(img,0,0);let orientedOriginal=original;
  // 2. segment full -> subject bbox -> crop with margin
  {const rot=(c,q)=>{const o=q%2?cv(c.height,c.width):cv(c.width,c.height);const g=o.getContext('2d');g.translate(o.width/2,o.height/2);g.rotate(q*Math.PI/2);g.drawImage(c,-c.width/2,-c.height/2);return o};
  let best=null;for(const q of[0,1,3,2]){const t=q?rot(full,q):full;const r=window.FL.detect(t);if(r.faceLandmarks&&r.faceLandmarks[0]){const L=r.faceLandmarks[0];const xs=L.map(p=>p.x),ys=L.map(p=>p.y);const sz=(Math.max(...xs)-Math.min(...xs))*(Math.max(...ys)-Math.min(...ys));if(q===0&&sz>0.003){best=null;break}if(!best||sz>best.sz)best={q,sz,t}}}
