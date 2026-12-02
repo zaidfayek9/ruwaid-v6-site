@@ -63,7 +63,8 @@ function boot(root) {
 }
 
 self.onmessage = async (ev) => {
-  const { bitmap, preset, opt, root } = ev.data || {};
+  const { bitmap, preset, opt, root, warmup } = ev.data || {};
+  if (warmup) { try { await boot(root); post({ type: 'phase', phase: 'warmed' }); } catch (e) {} return; }
   try {
     post({ type: 'phase', phase: 'boot' });
     await boot(root);
